@@ -1,34 +1,42 @@
 name: Build Echo Client
 
-on:
+'on':
   workflow_dispatch:
+  push:
 
 jobs:
   build:
     runs-on: ubuntu-latest
 
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout
+        uses: actions/checkout@v4
 
-      - uses: actions/setup-java@v4
+      - name: Setup Java
+        uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '21'
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '9.4.0'
 
       - name: Extract source
         run: |
           mkdir source
           unzip -q EchoClientSrc.zip -d source
-          find source -name build.gradle -exec dirname {} \; | head -1 > project.txt
+          PROJECT=$(find source -name build.gradle -print -quit)
+          echo "PROJECT_DIR=$(dirname "$PROJECT")" >> "$GITHUB_ENV"
 
       - name: Build JAR
         run: |
-          cd "$(cat project.txt)"
-          gradle wrapper --gradle-version 9.4.0
+          cd "$PROJECT_DIR"
           gradle remapJar --no-daemon
 
       - name: Upload JAR
         uses: actions/upload-artifact@v4
         with:
           name: EchoClient-JAR
-          path: source/**/*.jar
+          path: '**/build/libs/*.jar'
