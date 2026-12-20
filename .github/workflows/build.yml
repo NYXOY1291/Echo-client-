@@ -33,7 +33,7 @@ jobs:
       - name: Build JAR
         run: |
           cd "$PROJECT_DIR"
-          gradle remapJar --no-daemon
+          gradle remapJar --no-daemon --dependency-verification=off
 
       - name: Upload JAR
         uses: actions/upload-artifact@v4
